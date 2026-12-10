@@ -39,7 +39,9 @@ app.post('/api/fuel', (req, res) => {
   const { station, price } = req.body;
   if(!DEFAULT_FUEL[station]) return res.status(400).json({ error: 'Invalid station' });
   const p = parseInt(price);
-  if(!p  p < 500  p > 3000) return res.status(400).json({ error: 'Invalid price' });
+ if(!p) return res.status(400).json({ error: 'Invalid price' });
+if(p < 500) return res.status(400).json({ error: 'Invalid price' });
+if(p > 3000) return res.status(400).json({ error: 'Invalid price' });
   fuelReports[station].push(p);
   if(fuelReports[station].length > 50) fuelReports[station].shift();
   res.json({ ok: true, fuel: getFuelAverages() });
