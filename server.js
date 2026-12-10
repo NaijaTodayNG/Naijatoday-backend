@@ -11,7 +11,12 @@ const ROUTES = [
 { id: "lekki-vi", name: "Lekki → Victoria Island", from: [6.4698, 3.5852], to: [6.4281, 3.4219] },
 { id: "ikeja-lekki", name: "Ikeja → Lekki", from: [6.6018, 3.3515], to: [6.4698, 3.5852] },
 { id: "yaba-vi", name: "Yaba → Victoria Island", from: [6.5244, 3.3792], to: [6.4281, 3.4219] },
-{ id: "surulere-ikeja", name: "Surulere → Ikeja", from: [6.4969, 3.3489], to: [6.6018, 3.3515] }
+{ id: "surulere-ikeja", name: "Surulere → Ikeja", from: [6.4969, 3.3489], to: [6.6018, 3.3515] },
+{ id: "ikeja-oshodi", name: "Ikeja → Oshodi", from: [6.6018, 3.3515], to: [6.5536, 3.3410] },
+{ id: "berger-ojota", name: "Berger → Ojota", from: [6.6361, 3.3535], to: [6.5820, 3.3870] },
+{ id: "ajah-lekki", name: "Ajah → Lekki Phase 1", from: [6.4698, 3.5852], to: [6.4470, 3.4780] },
+{ id: "apapa-surulere", name: "Apapa → Surulere", from: [6.4540, 3.3620], to: [6.4969, 3.3489] },
+{ id: "yaba-cms", name: "Yaba → CMS", from: [6.5244, 3.3792], to: [6.4490, 3.3900] }
 ];
 let cache = { data: [], lastUpdated: null };
 
@@ -72,6 +77,6 @@ cache = { data: results, lastUpdated: new Date().toISOString() };
 fetchTraffic();
 setInterval(fetchTraffic, 10 * 60 * 1000);
 app.get('/api/traffic', (req, res) => res.json(cache));
-app.get('/', (req, res) => res.send('Naija Today NG Backend is LIVE'));
+app.get('/', (req, res) => res.send('NaijaGrid Backend is LIVE'));
 const PORT = process.env.PORT || 3000;
 app.listen(PORT, () => console.log('Server on ' + PORT));
