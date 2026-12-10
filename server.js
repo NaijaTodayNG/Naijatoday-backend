@@ -3,6 +3,7 @@ const cors = require('cors');
 
 const app = express();
 app.use(cors());
+app.use(express.static('.'));
 const TOMTOM_KEY = process.env.TOMTOM_API_KEY;
 const ROUTES = [
 { id: "ikeja-vi", name: "Ikeja → Victoria Island", from: [6.6018, 3.3515], to: [6.4281, 3.4219] },
