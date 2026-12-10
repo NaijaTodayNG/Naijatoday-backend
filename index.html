@@ -2,11 +2,16 @@
 <html>
 <head>
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>NaijaToday - Lagos Traffic</title>
+<title>NaijaGrid - Lagos Traffic & Fuel, Live</title>
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
 <style>
 body{font-family:sans-serif;background:#0f172a;color:white;margin:0;padding:20px}
-h1{font-size:24px} p{color:#94a3b8}
+.top{display:flex;justify-content:space-between;align-items:center}
+h1{font-size:28px;margin:0}
+h1 span{color:#22c55e}
+.tagline{color:#94a3b8;margin:4px 0 0 0}
+.badge{background:#22c55e;color:#0f172a;font-size:12px;font-weight:bold;padding:4px 10px;border-radius:20px}
+p{color:#94a3b8}
 #map{height:320px;border-radius:12px;margin:12px 0}
 .fuel{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:12px 0}
 .fuel div{background:#1e293b;padding:14px;border-radius:12px;text-align:center}
@@ -19,10 +24,17 @@ select,input{width:100%;padding:10px;border-radius:8px;border:0;margin:6px 0;bac
 small{color:#94a3b8}
 button{background:white;color:#0f172a;border:0;padding:10px 16px;border-radius:8px;font-weight:bold}
 .report button{width:100%;margin-top:6px}
+.footer{text-align:center;color:#64748b;font-size:12px;margin:20px 0 10px 0}
 </style>
 </head>
 <body>
-<h1>🚦 Lagos Traffic Live</h1>
+<div class="top">
+<div>
+<h1>Naija<span>Grid</span></h1>
+<p class="tagline">Lagos Traffic & Fuel, Live</p>
+</div>
+<div class="badge">● LIVE</div>
+</div>
 <p id="updated">Loading...</p>
 <h2>⛽️ Lagos Fuel Prices</h2>
 <p><small>Live community average - tap Report to update for everyone</small></p>
@@ -37,6 +49,7 @@ button{background:white;color:#0f172a;border:0;padding:10px 16px;border-radius:8
 <button onclick="load()">Refresh Traffic</button>
 <div id="map"></div>
 <div id="list"></div>
+<div class="footer">NaijaGrid • naijagrid.com.ng • Built for Lagos</div>
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
 <script>
 async function loadFuel(){
@@ -71,7 +84,7 @@ async function reportPrice(){
 }
 loadFuel();
 var map = L.map('map').setView([6.5244, 3.3792], 11);
-L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {maxZoom: 19}).addTo(map);
+  L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {maxZoom: 19}).addTo(map);
 var layerGroup = L.layerGroup().addTo(map);
 async function load(){
   try{
