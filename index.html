@@ -106,7 +106,10 @@ async function load(){
           L.marker(r.to).addTo(layerGroup);
         }
       }
-      return '<div class="card"><div><b>' + r.name + '</b><br><small>' + r.status + '</small></div><div style="text-align:right"><div class="mins ' + color + '">' + r.mins + ' mins</div><small>' + r.status + '</small></div></div>';
+      var delayText = 'No delay';
+if(r.delay > 0){ delayText = '+' + r.delay + ' mins delay'; }
+if(r.freeFlowMins){ delayText = 'Normally ' + r.freeFlowMins + ' mins • ' + delayText; }
+return '<div class="card"><div><b>' + r.name + '</b><br><small>' + r.status + ' • ' + delayText + '</small></div><div style="text-align:right"><div class="mins ' + color + '">' + r.mins + ' mins</div><small>' + r.status + '</small></div></div>';
     }).join('');
   } catch(e){
     document.getElementById('updated').innerText = 'Error loading: ' + e.message;
