@@ -3,9 +3,11 @@
 <head>
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>NaijaToday - Lagos Traffic</title>
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
 <style>
 body{font-family:sans-serif;background:#0f172a;color:white;margin:0;padding:20px}
 h1{font-size:24px} p{color:#94a3b8}
+#map{height:320px;border-radius:12px;margin:12px 0}
 .card{background:#1e293b;padding:16px;border-radius:12px;margin:12px 0;display:flex;justify-content:space-between;align-items:center}
 .mins{font-size:28px;font-weight:bold}
 .green{color:#22c55e}.orange{color:#f59e0b}.red{color:#ef4444}
@@ -17,17 +19,29 @@ button{background:white;color:#0f172a;border:0;padding:10px 16px;border-radius:8
 <h1>🚦 Lagos Traffic Live</h1>
 <p id="updated">Loading...</p>
 <button onclick="load()">Refresh</button>
+<div id="map"></div>
 <div id="list"></div>
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
 <script>
+var map = L.map('map').setView([6.5244, 3.3792], 11);
+L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {maxZoom: 19}).addTo(map);
+var layerGroup = L.layerGroup().addTo(map);
 async function load(){
   try{
     const res = await fetch('/api/traffic');
     const json = await res.json();
     document.getElementById('updated').innerText = 'Updated: ' + new Date(json.lastUpdated).toLocaleTimeString();
+    layerGroup.clearLayers();
     document.getElementById('list').innerHTML = json.data.map(function(r){
       var color = 'green';
       if(r.status === 'Heavy') color = 'red';
       if(r.status === 'Moderate') color = 'orange';
+      var lineColor = color === 'green' ? '#22c55e' : color === 'orange' ? '#f59e0b' : '#ef4444';
+      if(r.from && r.to){
+        L.polyline([r.from, r.to], {color: lineColor, weight: 5}).addTo(layerGroup);
+        L.marker(r.from).addTo(layerGroup).bindPopup(r.name + '<br>' + r.mins + ' mins - ' + r.status);
+        L.marker(r.to).addTo(layerGroup);
+      }
       return '<div class="card"><div><b>' + r.name + '</b><br><small>' + r.status + '</small></div><div style="text-align:right"><div class="mins ' + color + '">' + r.mins + ' mins</div><small>' + r.status + '</small></div></div>';
     }).join('');
   } catch(e){
