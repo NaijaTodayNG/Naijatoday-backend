@@ -3,6 +3,7 @@ const cors = require('cors');
 
 const app = express();
 app.use(cors());
+app.use(express.json());
 app.use(express.static('.'));
 const TOMTOM_KEY = process.env.TOMTOM_API_KEY;
 const ROUTES = [
@@ -13,6 +14,38 @@ const ROUTES = [
 { id: "surulere-ikeja", name: "Surulere → Ikeja", from: [6.4969, 3.3489], to: [6.6018, 3.3515] }
 ];
 let cache = { data: [], lastUpdated: null };
+
+// ---- FUEL - SHARED FOR EVERYONE ----
+const DEFAULT_FUEL = { NNPC: 1190, MRS: 1260, TotalEnergies: 1290, Mobil: 1305, Oando: 1285, Conoil: 1295 };
+let fuelReports = { NNPC: [], MRS: [], TotalEnergies: [], Mobil: [], Oando: [], Conoil: [] };
+
+function getFuelAverages(){
+  let out = {};
+  for(let station in DEFAULT_FUEL){
+    let reports = fuelReports[station] || [];
+    if(reports.length === 0){
+      out[station] = { price: DEFAULT_FUEL[station], count: 0 };
+    } else {
+      let sum = reports.reduce((a,b) => a+b, 0);
+      out[station] = { price: Math.round(sum / reports.length), count: reports.length };
+    }
+  }
+  return out;
+}
+
+app.get('/api/fuel', (req, res) => res.json(getFuelAverages()));
+
+app.post('/api/fuel', (req, res) => {
+  const { station, price } = req.body;
+  if(!DEFAULT_FUEL[station]) return res.status(400).json({ error: 'Invalid station' });
+  const p = parseInt(price);
+  if(!p  p < 500  p > 3000) return res.status(400).json({ error: 'Invalid price' });
+  fuelReports[station].push(p);
+  if(fuelReports[station].length > 50) fuelReports[station].shift();
+  res.json({ ok: true, fuel: getFuelAverages() });
+});
+// ---- END FUEL ----
+
 async function fetchTraffic() {
 console.log("Fetching traffic...");
 const results = [];
