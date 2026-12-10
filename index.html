@@ -45,7 +45,10 @@ async function loadFuel(){
     const data = await res.json();
     var html = '';
     for(var name in data){
-      var label = data[name].count > 0 ? data[name].count + ' report(s)' : 'default price';
+      var label = 'default price';
+      if(data[name].count > 0){
+        label = data[name].count + ' report(s)';
+      }
       html += '<div><small>' + name + '</small><br><b>₦' + data[name].price.toLocaleString() + '</b><br><small>/ litre • ' + label + '</small></div>';
     }
     document.getElementById('fuelList').innerHTML = html;
@@ -54,11 +57,13 @@ async function loadFuel(){
 async function reportPrice(){
   var s = document.getElementById('station').value;
   var p = parseInt(document.getElementById('price').value);
-  if(!p  p < 500  p > 3000){ document.getElementById('reportMsg').innerText = 'Enter a valid price, e.g. 1285'; return; }
+  if(!p){ document.getElementById('reportMsg').innerText = 'Enter a valid price, e.g. 1285'; return; }
+  if(p < 500){ document.getElementById('reportMsg').innerText = 'Enter a valid price, e.g. 1285'; return; }
+  if(p > 3000){ document.getElementById('reportMsg').innerText = 'Enter a valid price, e.g. 1285'; return; }
   document.getElementById('reportMsg').innerText = 'Sending...';
   try{
     const res = await fetch('/api/fuel', { method: 'POST', headers: {'Content-Type':'application/json'}, body: JSON.stringify({station: s, price: p}) });
-    if(!res.ok) throw new Error('Failed');
+    if(res.ok === false){ throw new Error('Failed'); }
     await loadFuel();
     document.getElementById('reportMsg').innerText = 'Thanks! ' + s + ' updated for everyone to ₦' + p.toLocaleString();
     document.getElementById('price').value = '';
@@ -76,13 +81,17 @@ async function load(){
     layerGroup.clearLayers();
     document.getElementById('list').innerHTML = json.data.map(function(r){
       var color = 'green';
-      if(r.status === 'Heavy') color = 'red';
-      if(r.status === 'Moderate') color = 'orange';
-      var lineColor = color === 'green' ? '#22c55e' : color === 'orange' ? '#f59e0b' : '#ef4444';
-      if(r.from && r.to){
-        L.polyline([r.from, r.to], {color: lineColor, weight: 5}).addTo(layerGroup);
-        L.marker(r.from).addTo(layerGroup).bindPopup(r.name + '<br>' + r.mins + ' mins - ' + r.status);
-        L.marker(r.to).addTo(layerGroup);
+      if(r.status === 'Heavy'){ color = 'red'; }
+      if(r.status === 'Moderate'){ color = 'orange'; }
+      var lineColor = '#22c55e';
+      if(color === 'orange'){ lineColor = '#f59e0b'; }
+      if(color === 'red'){ lineColor = '#ef4444'; }
+      if(r.from){
+        if(r.to){
+          L.polyline([r.from, r.to], {color: lineColor, weight: 5}).addTo(layerGroup);
+          L.marker(r.from).addTo(layerGroup).bindPopup(r.name + '<br>' + r.mins + ' mins - ' + r.status);
+          L.marker(r.to).addTo(layerGroup);
+        }
       }
       return '<div class="card"><div><b>' + r.name + '</b><br><small>' + r.status + '</small></div><div style="text-align:right"><div class="mins ' + color + '">' + r.mins + ' mins</div><small>' + r.status + '</small></div></div>';
     }).join('');
