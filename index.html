@@ -7,8 +7,7 @@
 body{font-family:sans-serif;background:#0f172a;color:white;margin:0;padding:20px}
 h1{font-size:24px} p{color:#94a3b8}
 .card{background:#1e293b;padding:16px;border-radius:12px;margin:12px 0;display:flex;justify-content:space-between;align-items:center}
-.mins{font-size:28px;font-weight:bold}
-.free{color:#22c55e}.mod{color:#f59e0b}.heavy{color:#ef4444}
+.mins{font-size:28px;font-weight:bold;color:#22c55e}
 small{color:#94a3b8}
 button{background:#22c55e;border:0;padding:10px 16px;border-radius:8px;font-weight:bold}
 </style>
@@ -20,13 +19,19 @@ button{background:#22c55e;border:0;padding:10px 16px;border-radius:8px;font-weig
 <div id="list"></div>
 <script>
 async function load(){
-  const res = await fetch('/api/traffic');
-  const json = await res.json();
-  document.getElementById('updated').innerText = 'Updated: ' + new Date(json.lastUpdated).toLocaleTimeString();
-  document.getElementById('list').innerHTML = json.data.map(r => `
-   <div class="card"> <div><b>{r.name}</b><br><small>{r.status}</small></div> <div style="text-align:right"><div class="mins">{r.mins} mins</div><small>{r.status}</small></div> </div>).join('');
+  try{
+    const res = await fetch('/api/traffic');
+    const json = await res.json();
+    document.getElementById('updated').innerText = 'Updated: ' + new Date(json.lastUpdated).toLocaleTimeString();
+    document.getElementById('list').innerHTML = json.data.map(function(r){
+      return '<div class="card"><div><b>' + r.name + '</b><br><small>' + r.status + '</small></div><div style="text-align:right"><div class="mins">' + r.mins + ' mins</div><small>' + r.status + '</small></div></div>';
+    }).join('');
+  } catch(e){
+    document.getElementById('updated').innerText = 'Error loading: ' + e.message;
+  }
 }
-load(); setInterval(load, 300000);
+load();
+setInterval(load, 300000);
 </script>
 </body>
 </html>
