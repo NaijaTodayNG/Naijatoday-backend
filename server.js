@@ -38,4 +38,4 @@ setInterval(fetchTraffic, 10 * 60 * 1000);
 app.get('/api/traffic', (req, res) => res.json(cache));
 app.get('/', (req, res) => res.send('Naija Today NG Backend is LIVE'));
 const PORT = process.env.PORT || 3000;
-app.listen(PORT, () => console.log(Server on ${PORT}));
+app.listen(PORT, () => console.log('Server on ' + PORT));
