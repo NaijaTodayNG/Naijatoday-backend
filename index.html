@@ -24,10 +24,7 @@ async function load(){
   const json = await res.json();
   document.getElementById('updated').innerText = 'Updated: ' + new Date(json.lastUpdated).toLocaleTimeString();
   document.getElementById('list').innerHTML = json.data.map(r => `
-    <div class="card">
-      <div><b>${r.name}</b><br><small>${r.distanceKm ?? r.distance} km</small></div>
-      <div style="text-align:right"><div class="mins ${r.trafficLevel==='heavy'?'heavy':r.trafficLevel==='moderate'?'mod':'free'}">${r.travelTimeMin ?? r.travelTime} mins</div><small>${r.trafficLevel}</small></div>
-    </div>`).join('');
+   <div class="card"> <div><b>{r.name}</b><br><small>{r.status}</small></div> <div style="text-align:right"><div class="mins">{r.mins} mins</div><small>{r.status}</small></div> </div>).join('');
 }
 load(); setInterval(load, 300000);
 </script>
