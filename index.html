@@ -25,7 +25,10 @@ async function load(){
     const json = await res.json();
     document.getElementById('updated').innerText = 'Updated: ' + new Date(json.lastUpdated).toLocaleTimeString();
     document.getElementById('list').innerHTML = json.data.map(function(r){
-      return '<div class="card"><div><b>' + r.name + '</b><br><small>' + r.status + '</small></div><div style="text-align:right">'<div class="mins ' + (r.status === 'Heavy' ? 'red' : r.status === 'Moderate' ? 'orange' : 'green') + '">' + r.mins + ' mins</div>'<small>' + r.status + '</small></div></div>';
+      var color = 'green';
+      if(r.status === 'Heavy') color = 'red';
+      if(r.status === 'Moderate') color = 'orange';
+      return '<div class="card"><div><b>' + r.name + '</b><br><small>' + r.status + '</small></div><div style="text-align:right"><div class="mins ' + color + '">' + r.mins + ' mins</div><small>' + r.status + '</small></div></div>';
     }).join('');
   } catch(e){
     document.getElementById('updated').innerText = 'Error loading: ' + e.message;
