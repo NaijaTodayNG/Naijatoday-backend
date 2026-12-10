@@ -17,7 +17,7 @@ console.log("Fetching traffic...");
 const results = [];
 for (const route of ROUTES) {
 try {
-const url = https://api.tomtom.com/routing/1/calculateRoute/${route.from[0]},${route.from[1]}:${route.to[0]},${route.to[1]}/json?key=${TOMTOM_KEY}&traffic=true&travelMode=car;
+const url = 'https://api.tomtom.com/routing/1/calculateRoute/${route.from[0]},${route.from[1]}:${route.to[0]},${route.to[1]}/json?key=${TOMTOM_KEY}&traffic=true&travelMode=car';
 const res = await fetch(url);
 const json = await res.json();
 const summary = json.routes[0].summary;
