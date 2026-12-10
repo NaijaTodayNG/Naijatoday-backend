@@ -13,10 +13,10 @@ const ROUTES = [
 { id: "yaba-vi", name: "Yaba → Victoria Island", from: [6.5244, 3.3792], to: [6.4281, 3.4219] },
 { id: "surulere-ikeja", name: "Surulere → Ikeja", from: [6.4969, 3.3489], to: [6.6018, 3.3515] },
 { id: "ikeja-oshodi", name: "Ikeja → Oshodi", from: [6.6018, 3.3515], to: [6.5536, 3.3410] },
-{ id: "berger-ojota", name: "Berger → Ojota", from: [6.6361, 3.3535], to: [6.5820, 3.3870] },
-{ id: "ajah-lekki", name: "Ajah → Lekki Phase 1", from: [6.4698, 3.5852], to: [6.4470, 3.4780] },
-{ id: "apapa-surulere", name: "Apapa → Surulere", from: [6.4540, 3.3620], to: [6.4969, 3.3489] },
-{ id: "yaba-cms", name: "Yaba → CMS", from: [6.5244, 3.3792], to: [6.4490, 3.3900] }
+{ id: "berger-ojota", name: "Berger → Ojota", from: [6.6300, 3.3600], to: [6.5840, 3.3830] },
+{ id: "ajah-lekki", name: "Ajah → Lekki Phase 1", from: [6.4660, 3.5850], to: [6.4460, 3.4790] },
+{ id: "apapa-surulere", name: "Apapa → Surulere", from: [6.4570, 3.3610], to: [6.5000, 3.3530] },
+{ id: "yaba-cms", name: "Yaba → CMS", from: [6.5110, 3.3790], to: [6.4500, 3.3890] },
 ];
 let cache = { data: [], lastUpdated: null };
 
@@ -60,7 +60,9 @@ for (const route of ROUTES) {
 try {
 const url = 'https://api.tomtom.com/routing/1/calculateRoute/' + route.from[0] + ',' + route.from[1] + ':' + route.to[0] + ',' + route.to[1] + '/json?key=' + TOMTOM_KEY + '&traffic=true&travelMode=car';
 const res = await fetch(url);
+if(!res.ok){ console.log("Error", route.id, "status", res.status); await new Promise(r => setTimeout(r, 500)); continue; }
 const json = await res.json();
+if(!json.routes || !json.routes[0]){ console.log("Error", route.id, "no route returned"); await new Promise(r => setTimeout(r, 500)); continue; }
 const summary = json.routes[0].summary;
 const mins = Math.round(summary.travelTimeInSeconds / 60);
 const freeFlowMins = Math.round(summary.noTrafficTravelTimeInSeconds / 60);
@@ -70,9 +72,12 @@ if (delay > 20) status = "Heavy";
 else if (delay > 10) status = "Moderate";
 else if (delay > 3) status = "Light";
 results.push({ ...route, mins, freeFlowMins, delay, status });
-} catch (e) { console.log("Error", route.id); }
+} catch (e) { console.log("Error", route.id, e.message); }
+// Wait 400ms between routes so TomTom doesn't block us
+await new Promise(r => setTimeout(r, 400));
 }
 cache = { data: results, lastUpdated: new Date().toISOString() };
+console.log("Done, got " + results.length + " / " + ROUTES.length + " routes");
 }
 fetchTraffic();
 setInterval(fetchTraffic, 10 * 60 * 1000);
