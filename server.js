@@ -55,7 +55,7 @@ app.post('/api/fuel', async (req, res) => {
   const { station, price } = req.body;
   if(!DEFAULT_FUEL[station]) return res.status(400).json({ error: 'Invalid station' });
   const p = parseInt(price);
-  if(!p  p < 500  p > 3000) return res.status(400).json({ error: 'Invalid price' });
+  if(!p || p < 500 || p > 3000) return res.status(400).json({ error: 'Invalid price' });
   try {
     await pool.query('INSERT INTO fuel_reports (station, price) VALUES ($1, $2)', [station, p]);
     res.json({ ok: true, fuel: await getFuelAverages() });
