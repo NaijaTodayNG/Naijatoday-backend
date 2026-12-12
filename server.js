@@ -1,11 +1,21 @@
 const express = require('express');
 const cors = require('cors');
+const { Pool } = require('pg');
 
 const app = express();
 app.use(cors());
 app.use(express.json());
 app.use(express.static('.'));
 const TOMTOM_KEY = process.env.TOMTOM_API_KEY;
+
+const pool = new Pool({ 
+  connectionString: process.env.DATABASE_URL, 
+  ssl: { rejectUnauthorized: false } 
+});
+
+// Create table if it doesn't exist
+pool.query('CREATE TABLE IF NOT EXISTS fuel_reports (station TEXT, price INT, created_at TIMESTAMPTZ DEFAULT NOW())').catch(e => console.log("DB table error", e.message));
+
 const ROUTES = [
 { id: "ikeja-vi", name: "Ikeja → Victoria Island", from: [6.6018, 3.3515], to: [6.4281, 3.4219] },
 { id: "lekki-vi", name: "Lekki → Victoria Island", from: [6.4698, 3.5852], to: [6.4281, 3.4219] },
@@ -16,40 +26,43 @@ const ROUTES = [
 { id: "berger-ojota", name: "Berger → Ojota", from: [6.6300, 3.3600], to: [6.5840, 3.3830] },
 { id: "ajah-lekki", name: "Ajah → Lekki Phase 1", from: [6.4660, 3.5850], to: [6.4460, 3.4790] },
 { id: "apapa-surulere", name: "Apapa → Surulere", from: [6.4570, 3.3610], to: [6.5000, 3.3530] },
-{ id: "yaba-cms", name: "Yaba → CMS", from: [6.5110, 3.3790], to: [6.4500, 3.3890] },
+{ id: "yaba-cms", name: "Yaba → CMS", from: [6.5110, 3.3790], to: [6.4500, 3.3890] }
 ];
 let cache = { data: [], lastUpdated: null };
 
-// ---- FUEL - SHARED FOR EVERYONE ----
+// ---- FUEL - SAVED IN REAL DATABASE ----
 const DEFAULT_FUEL = { NNPC: 1190, MRS: 1260, TotalEnergies: 1290, Mobil: 1305, Oando: 1285, Conoil: 1295 };
-let fuelReports = { NNPC: [], MRS: [], TotalEnergies: [], Mobil: [], Oando: [], Conoil: [] };
 
-function getFuelAverages(){
+async function getFuelAverages(){
   let out = {};
   for(let station in DEFAULT_FUEL){
-    let reports = fuelReports[station] || [];
-    if(reports.length === 0){
+    try {
+      const r = await pool.query('SELECT AVG(price) as avg, COUNT(*) as count FROM fuel_reports WHERE station=$1', [station]);
+      let avg = r.rows[0].avg;
+      let count = parseInt(r.rows[0].count);
+      if(count === 0){ out[station] = { price: DEFAULT_FUEL[station], count: 0 }; }
+      else { out[station] = { price: Math.round(avg), count: count }; }
+    } catch(e){
       out[station] = { price: DEFAULT_FUEL[station], count: 0 };
-    } else {
-      let sum = reports.reduce((a,b) => a+b, 0);
-      out[station] = { price: Math.round(sum / reports.length), count: reports.length };
     }
   }
   return out;
 }
 
-app.get('/api/fuel', (req, res) => res.json(getFuelAverages()));
+app.get('/api/fuel', async (req, res) => res.json(await getFuelAverages()));
 
-app.post('/api/fuel', (req, res) => {
+app.post('/api/fuel', async (req, res) => {
   const { station, price } = req.body;
   if(!DEFAULT_FUEL[station]) return res.status(400).json({ error: 'Invalid station' });
   const p = parseInt(price);
- if(!p) return res.status(400).json({ error: 'Invalid price' });
-if(p < 500) return res.status(400).json({ error: 'Invalid price' });
-if(p > 3000) return res.status(400).json({ error: 'Invalid price' });
-  fuelReports[station].push(p);
-  if(fuelReports[station].length > 50) fuelReports[station].shift();
-  res.json({ ok: true, fuel: getFuelAverages() });
+  if(!p  p < 500  p > 3000) return res.status(400).json({ error: 'Invalid price' });
+  try {
+    await pool.query('INSERT INTO fuel_reports (station, price) VALUES ($1, $2)', [station, p]);
+    res.json({ ok: true, fuel: await getFuelAverages() });
+  } catch(e){
+    console.log("Fuel DB error", e.message);
+    res.status(500).json({ error: 'DB error' });
+  }
 });
 // ---- END FUEL ----
 
@@ -73,8 +86,7 @@ else if (delay > 10) status = "Moderate";
 else if (delay > 3) status = "Light";
 results.push({ ...route, mins, freeFlowMins, delay, status });
 } catch (e) { console.log("Error", route.id, e.message); }
-// Wait 400ms between routes so TomTom doesn't block us
-await new Promise(r => setTimeout(r, 400));
+  await new Promise(r => setTimeout(r, 400));
 }
 cache = { data: results, lastUpdated: new Date().toISOString() };
 console.log("Done, got " + results.length + " / " + ROUTES.length + " routes");
