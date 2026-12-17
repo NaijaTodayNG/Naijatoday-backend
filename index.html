@@ -120,7 +120,7 @@ setInterval(load, 300000);
 </script>
 <!-- Top Right Menu -->
 <div style="position:fixed;top:14px;right:14px;z-index:9999">
-  <button onclick="toggleMenu()" style="width:46px;height:46px;border-radius:50%;background:#16a34a;color:white;border:none;font-size:26px;font-weight:bold;box-shadow:0 4px 12px rgba(0,0,0,.3)">+</button>
+ <button onclick="var m=document.getElementById('topMenu');m.style.display=m.style.display=='block'?'none':'block'" style="width:46px;height:46px;border-radius:50%;background:#16a34a;color:white;border:none;font-size:26px;font-weight:bold;box-shadow:0 4px 12px rgba(0,0,0,.3)">+</button>
   
   <div id="topMenu" style="display:none;position:absolute;right:0;top:54px;background:white;border-radius:12px;box-shadow:0 8px 24px rgba(0,0,0,.2);width:220px;overflow:hidden">
     <button onclick="openShareModal()" style="width:100%;padding:14px;text-align:left;background:white;border:none;border-bottom:1px solid #eee;font-size:15px">📍 Share My Location</button>
