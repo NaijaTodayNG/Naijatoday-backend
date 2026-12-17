@@ -95,14 +95,5 @@ fetchTraffic();
 setInterval(fetchTraffic, 10 * 60 * 1000);
 app.get('/api/traffic', (req, res) => res.json(cache));
 app.get('/', (req, res) => res.send('NaijaGrid Backend is LIVE'));
-app.get('/api/admin/clear-fuel', async (req,res)=>{
-  if(req.query.key !== 'naijagrid123') return res.status(403).send('no - wrong key');
-  try {
-    await pool.query('DELETE FROM fuel_reports');
-    res.send('cleaned - all test fuel reports deleted');
-  } catch(e) {
-    res.send('ERROR: ' + e.message);
-  }
-});
 const PORT = process.env.PORT || 3000;
 app.listen(PORT, () => console.log('Server on ' + PORT));
