@@ -118,5 +118,55 @@ return '<div class="card"><div><b>' + r.name + '</b><br><small>' + r.status + ' 
 load();
 setInterval(load, 300000);
 </script>
+<!-- Top Right Menu -->
+<div style="position:fixed;top:14px;right:14px;z-index:9999">
+  <button onclick="toggleMenu()" style="width:46px;height:46px;border-radius:50%;background:#16a34a;color:white;border:none;font-size:26px;font-weight:bold;box-shadow:0 4px 12px rgba(0,0,0,.3)">+</button>
+  
+  <div id="topMenu" style="display:none;position:absolute;right:0;top:54px;background:white;border-radius:12px;box-shadow:0 8px 24px rgba(0,0,0,.2);width:220px;overflow:hidden">
+    <button onclick="openShareModal()" style="width:100%;padding:14px;text-align:left;background:white;border:none;border-bottom:1px solid #eee;font-size:15px">📍 Share My Location</button>
+    <button onclick="toggleMenu();document.getElementById('fuelSection')?.scrollIntoView({behavior:'smooth'})" style="width:100%;padding:14px;text-align:left;background:white;border:none;font-size:15px">⛽️ Report Fuel</button>
+  </div>
+</div>
+
+<!-- Share Modal -->
+<div id="shareModal" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,.6);z-index:10000;align-items:center;justify-content:center;padding:16px">
+  <div style="background:white;border-radius:16px;padding:20px;width:100%;max-width:360px">
+    <h3 style="margin-top:0">📍 Share My Location</h3>
+    <label>Link expires in:</label>
+    <select id="expirySelect" style="width:100%;padding:12px;margin:8px 0 16px;border-radius:8px">
+      <option value="30">30 minutes</option>
+      <option value="60" selected>1 hour</option>
+      <option value="120">2 hours</option>
+      <option value="480">8 hours</option>
+      <option value="1440">24 hours</option>
+    </select>
+    <button onclick="shareMyLocation()" style="width:100%;padding:14px;background:#25D366;color:white;border:none;border-radius:10px;font-weight:bold">Share on WhatsApp</button>
+    <button onclick="closeShareModal()" style="width:100%;padding:12px;background:#f1f5f9;border:none;border-radius:10px;margin-top:8px">Cancel</button>
+  </div>
+</div>
+
+<script>
+function toggleMenu(){
+  const m=document.getElementById('topMenu');
+  m.style.display = m.style.display==='block' ? 'none' : 'block';
+}
+function openShareModal(){
+  toggleMenu();
+  document.getElementById('shareModal').style.display='flex';
+}
+function closeShareModal(){
+  document.getElementById('shareModal').style.display='none';
+}
+function shareMyLocation(){
+  navigator.geolocation.getCurrentPosition(pos=>{
+    const name = prompt('Your name?') || 'Friend';
+    const mins = document.getElementById('expirySelect').value;
+    const expires = Date.now() + mins*60*1000;
+    const link = ${location.origin}/meet.html?lat=${pos.coords.latitude}&lng=${pos.coords.longitude}&name=${encodeURIComponent(name)}&expires=${expires};
+    window.open(`https://wa.me/?text=${encodeURIComponent('Meet me here 👉 '+link)}`,'_blank');
+    closeShareModal();
+  }, ()=>alert('Please allow location permission'));
+}
+</script>
 </body>
 </html>
