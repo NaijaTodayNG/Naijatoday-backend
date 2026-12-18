@@ -36,10 +36,10 @@ function updateCountdown(){
   const left = parseInt(expiresParam) - Date.now();
   const el = document.getElementById('countdown');
   if(left <= 0){
-    document.body.innerHTML = <div style="text-align:center;padding:60px 20px"><h1>⏰ Link Expired</h1><p>Ask ${name} to send a new link.</p></div>;
+   document.body.innerHTML = '<div style="text-align:center;padding:60px 20px"><h1>⌛️ Link Expired</h1><p>Ask '+name+' to send a new link.</p></div>';
     return;
   }
-  el.innerText = ⏳ This link expires in ${formatTime(left)};
+  el.innerText = '⏳ This link expires in '+formatTime(left);
   if(left < 5*60*1000){ el.style.background='#fee2e2'; el.style.color='#dc2626'; }
 }
 updateCountdown();
@@ -50,12 +50,11 @@ L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png').addTo(map);
 L.marker([lat,lng]).addTo(map).bindPopup(name).openPopup();
 
 function getDirections(){
-  window.open(`https://www.google.com/maps/dir/?api=1&destination=${lat},${lng}`, '_blank');
-}
+window.open('https://www.google.com/maps/dir/?api=1&destination='+lat+','+lng, '_blank');
 function shareBack(){
   navigator.geolocation.getCurrentPosition(pos=>{
-    const link = ${location.origin}/meet.html?lat=${pos.coords.latitude}&lng=${pos.coords.longitude}&name=${encodeURIComponent(prompt('Your name?')||'Friend')}&expires=${Date.now()+60*60*1000};
-    window.open(`https://wa.me/?text=${encodeURIComponent('I am here 👉 '+link)}`,'_blank');
+   const link = location.origin+'/meet.html?lat='+pos.coords.latitude+'&lng='+pos.coords.longitude+'&name='+encodeURIComponent(prompt('Your name?')||'Friend')+'&expires='+(Date.now()+60601000);
+    location.href='https://wa.me/?text='+encodeURIComponent('I am here 📍 '+link);
   }, ()=>alert('Allow location'));
 }
 </script>
