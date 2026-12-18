@@ -140,7 +140,7 @@ setInterval(load, 300000);
       <option value="480">8 hours</option>
       <option value="1440">24 hours</option>
     </select>
-    <button onclick="navigator.geolocation.getCurrentPosition(function(pos){var name=prompt('Your name?')||'Friend';var mins=document.getElementById('expirySelect').value;var expires=Date.now()+mins*60*1000;var link=location.origin+'/meet.html?lat='+pos.coords.latitude+'&lng='+pos.coords.longitude+'&name='+encodeURIComponent(name)+'&expires='+expires;window.open('https://wa.me/?text='+encodeURIComponent('Meet me here 👉 '+link),'_blank');document.getElementById('shareModal').style.display='none'},function(){alert('Please allow location')})" style="width:100%;padding:14px;background:#25D366;color:white;border:none;border-radius:10px;font-weight:bold">Share on WhatsApp</button>
+    <button onclick="navigator.geolocation.getCurrentPosition(function(pos){var name=prompt('Your name?')||'Friend';var mins=document.getElementById('expirySelect').value;var expires=Date.now()+mins*60*1000;var link=location.origin+'/meet.html?lat='+pos.coords.latitude+'&lng='+pos.coords.longitude+'&name='+encodeURIComponent(name)+'&expires='+expires;location.href='https://wa.me/?text='+encodeURIComponent('Meet me here 👉 '+link);document.getElementById('shareModal').style.display='none'},function(){alert('Please allow location')})" style="width:100%;padding:14px;background:#25D366;color:white;border:none;border-radius:10px;font-weight:bold">Share on WhatsApp</button>
     <button onclick="document.getElementById('shareModal').style.display='none'" style="width:100%;padding:12px;background:#f1f5f9;border:none;border-radius:10px;margin-top:8px">Cancel</button>
   </div>
 </div>
